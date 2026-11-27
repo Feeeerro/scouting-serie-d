@@ -141,3 +141,18 @@ def bump(tables: dict, pid: int, season_end: int, field: str, delta: float) -> d
     ps[field] = ps[field].astype("float")
     ps.at[idx, field] = (0 if pd.isna(cur) else cur) + delta
     return t
+
+
+def ctx_with_pairs(tier: str, n: int, rate_x: float, rate_d: float, cfg: dict):
+    """Synthetic Context: n players with 900' in `tier` (2025) then 900' in Serie D (2026)."""
+    from scoring.context import Context
+    rows = []
+    for i in range(n):
+        for season, t, rate in ((2025, tier, rate_x), (2026, "D", rate_d)):
+            rows.append(dict(id=len(rows), player_id=i, team_id=None, season_end=season, competition=t, tier=t,
+                             is_league=True, appearances=10.0, goals=rate * 10, assists=0.0, goals_conceded=0.0,
+                             clean_sheets=0.0, yellow=0.0, double_yellow=0.0, red=0.0, minutes=900.0))
+    players = pd.DataFrame({"player_id": range(n), "role_group": "ATT"})
+    return Context(config=cfg, as_of=2026, players=players, stats=pd.DataFrame(rows),
+                   standings=pd.DataFrame(columns=["team_id", "season_end", "group_id", "matches", "points",
+                                                   "gf", "ga"]))
