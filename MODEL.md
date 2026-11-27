@@ -21,6 +21,24 @@ Il database originale viene aperto in sola lettura. I risultati vanno in:
   configurazione. Contiene le tabelle `player_scores`, `metric_scores` (valore grezzo e punteggio di
   ogni metrica), `league_coefficients` e `validation`.
 
+## Web app per i direttori sportivi
+
+`webapp/index.html` si apre con un doppio clic e funziona senza connessione. Mostra:
+- una mappa qualità/appetibilità;
+- l'elenco con filtri per ruolo, profilo (bravi, appetibili, entrambi), girone, under, contratto in
+  scadenza e ricerca per nome;
+- la scheda di ogni giocatore spiegata in linguaggio da campo.
+
+I preferiti e le note restano nel browser di quel computer (localStorage) e si esportano in CSV
+per Excel. Dopo aver ricalcolato i punteggi, rigenera i dati con:
+
+```powershell
+.venv/Scripts/python -m scoring web --db seried.db --out webapp/data.js
+```
+
+Le etichette "Bravo" e "Appetibile" indicano il 30% migliore del ruolo, rispettivamente per
+Rendimento e per Mercato. Le soglie sono in `config.yaml` (`web`).
+
 ## Struttura del punteggio
 
 - **Rendimento**: quanto vale in campo, per quello che i dati mostrano.

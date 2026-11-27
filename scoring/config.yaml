@@ -113,3 +113,8 @@ weights:
 # Verifica empirica: metriche escluse perché basate su un'istantanea attuale non ricostruibile al 24/25
 validation:
   exclude: [contratto]
+
+# Web app per i DS: soglie (percentile nel ruolo) per le etichette "Bravo" e "Appetibile"
+web:
+  bravo_pct: 70        # qualità in campo nel 30% migliore del ruolo
+  appetibile_pct: 70   # appetibilità di mercato nel 30% migliore del ruolo

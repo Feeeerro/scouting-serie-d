@@ -41,6 +41,20 @@ def _cmd_report(args) -> int:
     return 0
 
 
+def _cmd_web(args) -> int:
+    from datetime import date
+    from scoring.pipeline import run
+    from scoring.webexport import build_web_records, write_web_data
+    cfg = load_config(args.config)
+    res = run(args.db, cfg)
+    meta = {"stagione": "2025/26", "mercato": "2026/27", "generato": date.today().isoformat(),
+            "under": cfg["under_years"], "soglia_bravo": cfg["web"]["bravo_pct"],
+            "soglia_appetibile": cfg["web"]["appetibile_pct"]}
+    path = write_web_data(build_web_records(res, cfg), Path(args.out), meta)
+    print(f"scritto: {path} ({len(res.scores)} giocatori)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="scoring")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -53,5 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("report")
     r.add_argument("--csv", default="output/punteggi.csv")
     r.add_argument("--top", type=int, default=20)
+    w = sub.add_parser("web")
+    w.add_argument("--db", default="seried.db")
+    w.add_argument("--out", default="webapp/data.js")
+    w.add_argument("--config", default=None)
     args = p.parse_args(argv)
-    return {"run": _cmd_run, "validate": _cmd_validate, "report": _cmd_report}[args.cmd](args)
+    return {"run": _cmd_run, "validate": _cmd_validate, "report": _cmd_report, "web": _cmd_web}[args.cmd](args)
