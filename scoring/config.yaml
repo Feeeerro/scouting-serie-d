@@ -1,0 +1,107 @@
+# Configurazione del modello di appetibilità per un DS di Serie D.
+# Ogni valore numerico del modello sta qui. Motivazioni: docs/superpowers/specs/2026-11-27-scoring-serie-d-design.md
+
+source: transfermarkt_sqlite
+
+as_of: 2026            # stagione di riferimento (25/26 → 2026)
+window: 4              # stagioni considerate (as_of-3 .. as_of)
+decay: 0.55            # peso stagione = decay ** (as_of - stagione)
+final_weight: 0.65     # Finale = w·Rendimento + (1-w)·Mercato
+under_years: [2006, 2007, 2008]      # fascia under 2026/27 (confermata dall'utente)
+age_reference_date: "2027-01-01"     # età calcolata a metà stagione 26/27
+season_minutes_d: 3060               # 34 giornate × 90' (per la confidenza)
+
+# Gruppi di ruolo → etichette Transfermarkt. "generic" = etichette vaghe (flag ruolo_generico).
+roles:
+  POR: {labels: [Portiere], generic: []}
+  DC:  {labels: [Difensore centrale], generic: [Difesa]}
+  TER: {labels: [Terzino destro, Terzino sinistro], generic: []}
+  CEN: {labels: [Mediano, Centrocampista], generic: [Centrocampo]}
+  EST: {labels: [Esterno di destra, Esterno di sinistra], generic: []}
+  TRQ: {labels: [Trequartista], generic: []}
+  ALA: {labels: [Ala destra, Ala sinistra], generic: []}
+  ATT: {labels: [Punta centrale, Seconda punta], generic: [Attacco]}
+
+# Classificazione delle competizioni: prima regola che fa match (re.search).
+competition_rules:
+  - {tier: COPPA, pattern: "(?i)coppa|cup|copa |copa$|coupe|pokal|\\bkup\\b|beker|karikas|kupasi|kypello|trophy|ta[cç]a|bikar|cupen|play-?off|play-?out|poule|supercoppa|fase finale|viareggio|youth league|champions league|europa league|qual|libertadores|sudamericana|copinha|reducido|promotion stage|promoci|retrocessione|intermedio"}
+  - {tier: D, pattern: "^Serie D - [A-I]$"}
+  - {tier: C, pattern: "^Serie C - [A-C]$"}
+  - {tier: B, pattern: "^Serie B$"}
+  - {tier: A, pattern: "^Serie A$"}
+  - {tier: P1, pattern: "^Primavera 1$"}
+  - {tier: P2, pattern: "^Primavera 2"}
+  - {tier: P_OLD, pattern: "^Primavera [ABC]$"}
+  - {tier: U18, pattern: "^Under 18"}
+  - {tier: U17, pattern: "^Under 17"}
+  - {tier: U18, pattern: "(?i)u1[789]|u2[013]|under|junior|youth|proyecci|revela|giovanili|kadet"}
+  - {tier: ESTERO_1, pattern: "^(Premier League|Bundesliga|2\\. Bundesliga|LaLiga|LaLiga2|Ligue 1|Ligue 2|Liga Portugal|Liga Portugal 2|Jupiler Pro League|Eredivisie|Keuken Kampioen Divisie|Süper Lig|Super League 1|Super League|Challenge League|Championship|Superliga \\(- 23/24\\)|Primera Nacional|Série A|Ekstraklasa|SuperSport HNL|Super liga Srbije|efbet Liga|Niké Liga|Veikkausliiga|USLC)$"}
+  - {tier: ESTERO_2, pattern: ".*"}
+
+non_league_tiers: [COPPA, ALTRO]
+youth_tiers: [P1, P2, P_OLD, U18, U17]
+
+# Fattore di livello per titolarità e livello di carriera (a priori, D = 1).
+level: {D: 1.00, C: 1.35, B: 1.70, A: 2.00, P1: 0.85, P2: 0.70, P_OLD: 0.70, U18: 0.45, U17: 0.40, ESTERO_1: 1.30, ESTERO_2: 0.90}
+
+# Coefficienti per i tassi (gol, assist): prior, poi stimati dai dati (calibration).
+coef_prior: {D: 1.00, C: 1.20, B: 1.45, A: 1.70, P1: 0.75, P2: 0.60, P_OLD: 0.60, U18: 0.40, U17: 0.35, ESTERO_1: 1.15, ESTERO_2: 0.80}
+calibration: {min_minutes: 450, min_pairs: 30, prior_pairs: 100, youth_cap: 0.85}
+
+rounds: {min_rounds: 10}
+height: {min: 150, max: 215}
+percentile: {min_group: 30}
+
+age_curve:
+  default: [[17, 55], [19, 75], [21, 90], [24, 100], [29, 100], [32, 75], [35, 40], [38, 15]]
+  POR_shift: 2
+
+contract:
+  free_until: "2026-06-30"   # scadenza entro questa data → libero sul mercato
+  free: 100
+  unknown: 70
+  by_year: {2027: 40}
+  later: 20
+
+# Metriche: nome → tipo registrato + parametri.
+metrics:
+  titolarita:          {type: starter_share, params: {}}
+  minuti_per_presenza: {type: minutes_per_app, params: {k: 5}}
+  gol_90:              {type: rate, params: {event: goals, k: 6}}
+  assist_90:           {type: rate, params: {event: assists, k: 6}}
+  difesa_squadra:      {type: team_context, params: {stat: ga}}
+  attacco_squadra:     {type: team_context, params: {stat: gf}}
+  punti_squadra:       {type: team_context, params: {stat: points}}
+  disciplina:          {type: discipline, params: {k: 6}}
+  livello_carriera:    {type: career_level, params: {}}
+  por_gol_subiti:      {type: gk_goals_against, params: {k: 6}}
+  por_clean_sheet:     {type: gk_clean_sheets, params: {k: 6}}
+  por_con_senza:       {type: gk_on_off, params: {k: 6}}
+  eta:                 {type: age_curve, params: {}}
+  fascia_under:        {type: under_quota, params: {}}
+  traiettoria:         {type: trajectory, params: {k: 2}}
+  affidabilita:        {type: reliability, params: {k: 2, target_share: 0.6}}
+  contratto:           {type: contract, params: {}}
+  altezza:             {type: height, params: {}}
+
+weights:
+  rendimento:
+    POR: {titolarita: .25, por_gol_subiti: .20, por_con_senza: .15, por_clean_sheet: .10, difesa_squadra: .10, punti_squadra: .05, livello_carriera: .15}
+    DC:  {titolarita: .25, minuti_per_presenza: .10, gol_90: .05, difesa_squadra: .20, punti_squadra: .10, disciplina: .10, livello_carriera: .20}
+    TER: {titolarita: .25, minuti_per_presenza: .10, gol_90: .05, assist_90: .10, difesa_squadra: .15, punti_squadra: .10, disciplina: .05, livello_carriera: .20}
+    CEN: {titolarita: .25, minuti_per_presenza: .10, gol_90: .10, assist_90: .10, difesa_squadra: .05, punti_squadra: .10, disciplina: .10, livello_carriera: .20}
+    EST: {titolarita: .20, minuti_per_presenza: .05, gol_90: .15, assist_90: .20, attacco_squadra: .05, punti_squadra: .10, disciplina: .05, livello_carriera: .20}
+    TRQ: {titolarita: .20, minuti_per_presenza: .05, gol_90: .20, assist_90: .20, attacco_squadra: .05, punti_squadra: .10, livello_carriera: .20}
+    ALA: {titolarita: .20, minuti_per_presenza: .05, gol_90: .25, assist_90: .20, attacco_squadra: .05, punti_squadra: .05, livello_carriera: .20}
+    ATT: {titolarita: .20, minuti_per_presenza: .05, gol_90: .35, assist_90: .10, attacco_squadra: .05, punti_squadra: .05, livello_carriera: .20}
+    GEN: {titolarita: .35, minuti_per_presenza: .10, gol_90: .10, assist_90: .10, punti_squadra: .15, livello_carriera: .20}
+  mercato:
+    POR: {eta: .25, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .10}
+    DC:  {eta: .25, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .10}
+    TER: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    CEN: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    EST: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    TRQ: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    ALA: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    ATT: {eta: .30, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .05}
+    GEN: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
