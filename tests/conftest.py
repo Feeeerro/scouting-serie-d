@@ -201,3 +201,24 @@ def add_cards(t, pid, s, d): return bump(t, pid, s, "yellow_cards", d)
 def add_minutes(t, pid, s, d): return bump(t, pid, s, "total_minutes", d)
 def add_goals_conceded(t, pid, s, d): return bump(t, pid, s, "gol_conceded", d)
 def add_clean_sheets(t, pid, s, d): return bump(t, pid, s, "clean_sheet", d)
+
+
+def _season_label(season_end: int) -> str:
+    return f"{(season_end - 1) % 100:02d}/{season_end % 100:02d}"
+
+
+def set_team_ga(tables: dict, team_name: str, season_end: int, to: float | None = None,
+                delta: float | None = None) -> dict:
+    t = copy.deepcopy(tables)
+    tid = t["teams"].set_index("name").team_id[team_name]
+    st = t["standings"]
+    m = (st.team_id == tid) & (st.season == _season_label(season_end))
+    st.loc[m, "gol_conceded"] = to if to is not None else st.loc[m, "gol_conceded"] + delta
+    return t
+
+
+def set_all_ga_equal(tables: dict, season_end: int, value: float = 40) -> dict:
+    t = copy.deepcopy(tables)
+    st = t["standings"]
+    st.loc[st.season == _season_label(season_end), "gol_conceded"] = value
+    return t
