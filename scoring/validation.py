@@ -23,6 +23,10 @@ def build_features(tables: dict, config: dict, as_of: int) -> Result:
     cfg["under_years"] = [y + shift for y in config["under_years"]]
     ref = date.fromisoformat(config["age_reference_date"])
     cfg["age_reference_date"] = ref.replace(year=ref.year + shift).isoformat()
+    c = cfg["contract"]
+    free = date.fromisoformat(c["free_until"])
+    c["free_until"] = free.replace(year=free.year + shift).isoformat()
+    c["by_year"] = {int(y) + shift: v for y, v in c["by_year"].items()}
     return run_tables(tables, cfg, as_of)
 
 
@@ -55,6 +59,8 @@ def run_validation(db_path: Path, config: dict, as_of_features: int = 2025, targ
     y = build_target(tables, config, target_season)
     pop = pd.Index(res.ctx.player_seasons.player_id.unique())
     wide = res.metric_long.pivot(index="player_id", columns="metric", values="score").reindex(pop)
+    # metrics built on a present-day snapshot that cannot be rebuilt at as_of (e.g. contract deadlines)
+    wide = wide.drop(columns=[m for m in config.get("validation", {}).get("exclude", []) if m in wide])
     agg = res.scores.set_index("player_id").reindex(pop)[["rendimento", "mercato", "punteggio_finale"]]
     roles = res.ctx.role_groups.reindex(pop)
     target = y.reindex(pop)

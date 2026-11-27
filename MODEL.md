@@ -44,8 +44,14 @@ Centrocampo, Attacco) finiscono nel gruppo più plausibile con `ruolo_generico =
 2. **Quota minuti sulle giornate disponibili.** Per la D il denominatore sono le partite della
    squadra in classifica. Per un giocatore passato da una squadra di D a un'altra a metà stagione si
    prende il massimo delle giornate, non la somma: con la somma la sua quota risulterebbe dimezzata
-   (634 casi reali). Per le altre categorie le giornate sono stimate con le presenze massime
-   osservate in quella competizione e stagione.
+   (634 casi reali). Per le altre categorie le giornate sono il massimo tra le presenze più alte
+   osservate in quella competizione e stagione e un minimo per categoria fissato in config
+   (C/B/A 38, P1 34, P2 30, U17 26, ecc.). Il minimo serve perché il DB contiene solo rose
+   parziali: nel 25/26 le righe di C sono di chi è passato in D a gennaio, quindi le presenze
+   osservate (16–18) sottostimano le 38 giornate.
+   Se in una stagione la somma delle quote supera 1 (C e D nello stesso anno), il tetto si riempie
+   partendo dalla categoria più alta. Così più minuti in qualunque categoria non abbassano mai il
+   valore.
 3. **Shrinkage (empirical Bayes).** I tassi per 90' di chi ha giocato poco vengono avvicinati alla
    media del ruolo, con una forza pari a 6 partite. Nessuno viene escluso con una soglia di minuti,
    e chi ha giocato 200' con 2 gol non va in cima.
@@ -109,21 +115,22 @@ unici con gol subiti individuali.
 
 ## Verifica empirica (approccio C)
 
-Le metriche sono calcolate con i soli dati fino al 24/25, spostando di un anno le annate under e la
-data dell'età. L'obiettivo da predire è la quota minuti in Serie D nel 25/26. La popolazione sono i
+Le metriche sono calcolate con i soli dati fino al 24/25, spostando di un anno le annate under, la
+data dell'età e le soglie del contratto. `contratto` è escluso dalla verifica: le scadenze sono una
+fotografia del 2026 e non si possono ricostruire al 24/25 (includono rinnovi firmati dopo). L'obiettivo da predire è la quota minuti in Serie D nel 25/26. La popolazione sono i
 giocatori con almeno una stagione nella finestra. Correlazioni di Spearman (tutti i ruoli):
 
 | Metrica | ρ | | Metrica | ρ |
 |---|---|---|---|---|
-| titolarita | +0,47 | | traiettoria | +0,08 |
-| livello_carriera | +0,46 | | punti_squadra | +0,08 |
+| titolarita | +0,48 | | traiettoria | +0,08 |
+| livello_carriera | +0,47 | | punti_squadra | +0,08 |
 | affidabilita | +0,40 | | gol_90 | +0,08 (ATT +0,22, ALA +0,26) |
 | minuti_per_presenza | +0,29 | | assist_90 | +0,07 (ALA +0,26) |
-| eta | +0,19 | | disciplina, contratto, altezza | ≈ 0 |
+| eta | +0,19 | | disciplina, altezza | ≈ 0 |
 | difesa_squadra | +0,13 (DC +0,20) | | **fascia_under** | **−0,31** |
 | por_gol_subiti | +0,23 (POR) | | por_con_senza | +0,13 (POR) |
 
-Aggregati: Rendimento +0,42, Finale +0,38, Mercato −0,09.
+Aggregati: Rendimento +0,43, Finale +0,38, Mercato −0,09.
 
 **Cosa emerge**
 - **La fiducia dell'allenatore e il pedigree predicono più di gol e assist.** Nella regressione
@@ -134,7 +141,7 @@ Aggregati: Rendimento +0,42, Finale +0,38, Mercato −0,09.
 - **La fascia under da sola predice meno minuti (−0,31).** Di under in rosa ce ne sono molti, e le
   squadre ne fanno giocare solo quanti ne impone la regola. L'obbligo crea domanda per gli under
   bravi, non per gli under in quanto tali. L'eccezione sono i **portieri** (ρ ≈ 0, coefficiente
-  +0,16): in D il portiere under titolare è una scelta tipica per coprire la quota. Infatti la top 20
+  +0,14): in D il portiere under titolare è una scelta tipica per coprire la quota. Infatti la top 20
   dei portieri è piena di classi 2005–2006 titolari.
 - **Il Mercato è correlato negativamente con i minuti futuri.** È atteso, perché misura potenziale e
   convenienza, non impiego. Il peso 0,65/0,35 resta una scelta di valore, non un risultato.
@@ -151,6 +158,18 @@ Aggregati: Rendimento +0,42, Finale +0,38, Mercato −0,09.
 
 Il dettaglio per ruolo è in `output/validazione.csv` (scope `metric`, `aggregate`, `regression`,
 con il peso attuale accanto al coefficiente).
+
+## Monotonicità: cosa è garantito
+
+- **Ogni metrica e il Finale** non scendono mai a parità del resto se aumentano gol, assist o
+  clean sheet, o se diminuiscono cartellini e gol subiti. Ci sono test sul DB di prova e sui casi
+  limite.
+- **Più minuti** non abbassano mai le metriche di impiego (titolarità, livello di carriera,
+  affidabilità, traiettoria, minuti per presenza), anche quando la stagione è divisa tra due
+  categorie.
+- **Più minuti non sono monotoni per il Finale, per scelta.** Più minuti con gli stessi gol
+  abbassano i tassi per 90', e più minuti in una squadra sotto la media del girone aumentano il
+  demerito di squadra. È il comportamento voluto dal design, non un errore.
 
 ## Ipotesi
 

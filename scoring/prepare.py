@@ -164,10 +164,11 @@ def build_player_seasons(ctx: Context) -> pd.DataFrame:
     cfg, as_of = ctx.config, ctx.as_of
     s = ctx.stats[ctx.stats.is_league].copy()
     comp_rounds = s.groupby(["competition", "season_end"]).appearances.transform("max")
-    s["rounds"] = comp_rounds.clip(lower=cfg["rounds"]["min_rounds"])
+    tier_min = s.tier.map(cfg["rounds"].get("tier_min", {})).fillna(cfg["rounds"]["min_rounds"])
+    s["rounds"] = pd.concat([comp_rounds, tier_min], axis=1).max(axis=1)
     st = ctx.standings[["team_id", "season_end", "matches"]].drop_duplicates(["team_id", "season_end"])
     s = s.merge(st, on=["team_id", "season_end"], how="left")
-    is_d = (s.tier == "D") & s.matches.notna()
+    is_d = (s.tier == "D") & (s.matches > 0)
     s.loc[is_d, "rounds"] = s.loc[is_d, "matches"]
     s = s[s.season_end.between(as_of - cfg["window"] + 1, as_of)]
     s["cards_w"] = s.yellow + 2 * s.double_yellow + 3 * s.red

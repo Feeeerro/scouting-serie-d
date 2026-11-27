@@ -9,14 +9,15 @@ from scoring.normalize import shrink_toward
 
 
 def season_values(ctx: Context) -> pd.DataFrame:
-    """Per (player, season): value = Σ share_tier * level_tier, with Σ share capped at 1 (shares are
-    scaled down proportionally); share_total = min(Σ share, 1)."""
-    ps = ctx.player_seasons.assign(sl=lambda x: x.share * x.level)
-    g = ps.groupby(["player_id", "season_end"]).agg(share_sum=("share", "sum"), sl=("sl", "sum"),
+    """Per (player, season): value = Σ share_tier * level_tier with Σ share capped at 1. The cap is
+    filled from the highest level down (monotone in every tier's minutes; a proportional rescale
+    would let extra lower-tier minutes lower the value). share_total = min(Σ share, 1)."""
+    ps = ctx.player_seasons.sort_values(["player_id", "season_end", "level"], ascending=[True, True, False])
+    taken_before = ps.groupby(["player_id", "season_end"]).share.cumsum() - ps.share
+    capped = ps.share.clip(upper=(1.0 - taken_before).clip(lower=0.0))
+    ps = ps.assign(sl=capped * ps.level, capped=capped)
+    g = ps.groupby(["player_id", "season_end"]).agg(share_total=("capped", "sum"), value=("sl", "sum"),
                                                     decay=("decay", "first")).reset_index()
-    scale = (1.0 / g.share_sum).where(g.share_sum > 1, 1.0)
-    g["value"] = g.sl * scale
-    g["share_total"] = g.share_sum.clip(upper=1.0)
     return g[["player_id", "season_end", "value", "share_total", "decay"]]
 
 

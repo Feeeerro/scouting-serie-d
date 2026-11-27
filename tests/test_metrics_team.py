@@ -26,3 +26,9 @@ def test_points_and_goals_for(ctx_mini, cfg):
     # T1 is first with most goals scored in 2026 → ATT1 (T1 both seasons) gets positive credit
     assert raw_of("punti_squadra", ctx_mini, cfg, ATT1_ID) > 0
     assert raw_of("attacco_squadra", ctx_mini, cfg, ATT1_ID) > 0
+
+
+def test_review_equal_values_rounding_gives_zero(mini_tables, cfg):
+    """Final review #5: GA=1 for every team over 34 matches must give z = 0 (float rounding)."""
+    t = set_all_ga_equal(set_all_ga_equal(mini_tables, 2025, value=1), 2026, value=1)
+    assert (metric_out("difesa_squadra", t, cfg).raw == 0).all()

@@ -35,3 +35,12 @@ def test_spearman_matches_rank_definition():
     from scoring.validation import spearman
     a = pd.Series([1, 2, 3, 4, 5.0])
     assert spearman(a, a ** 3) == pytest.approx(1.0) and spearman(a, -a) == pytest.approx(-1.0)
+
+
+def test_review_contract_shifted_and_excluded(mini_db, real_db, cfg):
+    """Final review #4: contract thresholds shift with as_of and the 2026 deadline snapshot is not validated."""
+    res = build_features(load_tables(mini_db), cfg, 2025)
+    assert res.ctx.config["contract"]["free_until"] == "2025-06-30"
+    assert 2026 in res.ctx.config["contract"]["by_year"]
+    v = run_validation(real_db, cfg)
+    assert "contratto" not in set(v.name)

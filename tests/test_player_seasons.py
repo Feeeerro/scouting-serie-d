@@ -29,9 +29,9 @@ def test_decay_and_level(ps, cfg):
     assert r.tier == "C" and r.level == cfg["level"]["C"] and r.decay == pytest.approx(0.55)
 
 
-def test_non_d_rounds_from_max_appearances_with_floor(ps, cfg):
+def test_non_d_rounds_max_of_observed_and_tier_minimum(ps, cfg):
     r = ps[(ps.player_id == YOUNG_ID) & (ps.season_end == 2025)].iloc[0]
-    assert r.tier == "P2" and r.rounds == 22       # only player in that comp: max apps = 22 >= floor 10
+    assert r.tier == "P2" and r.rounds == max(22, cfg["rounds"]["tier_min"]["P2"])
 
 
 def test_zero_minute_player_has_share_zero(ps):
@@ -46,3 +46,18 @@ def test_player_without_stats_absent(ps):
 def test_cards_weighted(ps):
     r = ps[(ps.player_id == DC1_ID) & (ps.season_end == 2026)].iloc[0]
     assert r.cards_w == 6
+
+
+def test_review_rounds_use_tier_minimum(ps, cfg):
+    """Final review #2: partial rosters underestimate rounds; C uses at least the configured 38."""
+    r = ps[(ps.player_id == DC1_ID) & (ps.season_end == 2025)].iloc[0]
+    assert r.rounds == cfg["rounds"]["tier_min"]["C"] == 38
+
+
+def test_review_zero_matches_standings_no_nan(mini_tables, cfg):
+    """Final review: a standings row with matches = 0 must not produce inf/NaN shares."""
+    t = {k: v.copy() for k, v in mini_tables.items()}
+    st = t["standings"]
+    st.loc[(st.team_id == 101) & (st.season == "25/26"), "matches"] = 0
+    p = prepare(t, cfg, 2026).player_seasons
+    assert p.share.notna().all() and p.share.between(0, 1).all() and (p.rounds > 0).all()

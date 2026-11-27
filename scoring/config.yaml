@@ -48,7 +48,11 @@ level: {D: 1.00, C: 1.35, B: 1.70, A: 2.00, P1: 0.85, P2: 0.70, P_OLD: 0.70, U18
 coef_prior: {D: 1.00, C: 1.20, B: 1.45, A: 1.70, P1: 0.75, P2: 0.60, P_OLD: 0.60, U18: 0.40, U17: 0.35, ESTERO_1: 1.15, ESTERO_2: 0.80}
 calibration: {min_minutes: 450, min_pairs: 30, prior_pairs: 100, youth_cap: 0.85}
 
-rounds: {min_rounds: 10}
+rounds:
+  min_rounds: 10
+  # giornate minime per categoria: il DB contiene rose parziali (solo chi è in D oggi), quindi le
+  # presenze massime osservate sottostimano le giornate reali
+  tier_min: {C: 38, B: 38, A: 38, P1: 34, P2: 30, P_OLD: 30, U18: 30, U17: 26, ESTERO_1: 30, ESTERO_2: 26}
 height: {min: 150, max: 215}
 percentile: {min_group: 30}
 
@@ -105,3 +109,7 @@ weights:
     ALA: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
     ATT: {eta: .30, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .05}
     GEN: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+
+# Verifica empirica: metriche escluse perché basate su un'istantanea attuale non ricostruibile al 24/25
+validation:
+  exclude: [contratto]

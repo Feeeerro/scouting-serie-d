@@ -19,8 +19,8 @@ def test_titolarita_mover_equals_full_season(ctx_mini, cfg):
 
 
 def test_titolarita_level_weighted(ctx_mini, cfg):
-    # DC1: 2026 D share 3000/3060, 2025 C share 2400/(28*90) * level C; decay-weighted mean
-    d, c = 3000 / 3060, 2400 / 2520 * cfg["level"]["C"]
+    # DC1: 2026 D share 3000/3060, 2025 C share 2400/(38 rounds*90) * level C; decay-weighted mean
+    d, c = 3000 / 3060, 2400 / 3420 * cfg["level"]["C"]
     exp = (d * 1 + c * 0.55) / 1.55
     assert raw_of("titolarita", ctx_mini, cfg, DC1_ID) == pytest.approx(exp, rel=1e-6)
 
@@ -44,3 +44,16 @@ def test_minutes_per_app_zero_apps_neutral(ctx_mini, cfg):
 def test_minutes_per_app_monotone(mini_tables, cfg):
     assert raw_of("minuti_per_presenza", add_minutes(mini_tables, DC2_ID, 2026, 100), cfg, DC2_ID) > \
         raw_of("minuti_per_presenza", mini_tables, cfg, DC2_ID)
+
+
+def test_review_c_plus_d_season_more_d_minutes_not_lower(mini_tables, cfg):
+    """Final review #1: season with C and D shares summing > 1 — extra D minutes must not lower it."""
+    import pandas as pd
+    t = {k: v.copy() for k, v in mini_tables.items()}
+    ps = t["player_stats"]
+    extra = ps[(ps.player_id == DC1_ID) & (ps.season == "25/26")].iloc[[0]].copy()
+    extra[["team_id", "competition", "appearances", "total_minutes"]] = [None, "Serie C - A", 30, 2700]
+    extra["id"] = ps.id.max() + 1
+    t["player_stats"] = pd.concat([ps, extra.astype(ps.dtypes.to_dict(), errors="ignore")], ignore_index=True)
+    for m in ("titolarita", "livello_carriera", "traiettoria", "affidabilita"):
+        assert raw_of(m, add_minutes(t, DC1_ID, 2026, 60), cfg, DC1_ID) >= raw_of(m, t, cfg, DC1_ID) - 1e-12, m

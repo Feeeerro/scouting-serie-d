@@ -17,7 +17,9 @@ def team_z(standings: pd.DataFrame, stat: str) -> pd.DataFrame:
     st["x"] = st[col] / st.matches
     grp = st.groupby(["season_end", "group_id"]).x
     sd = grp.transform(lambda v: v.std(ddof=0))
-    st["z"] = (sign * (st.x - grp.transform("mean")) / sd).where(sd > 0, 0.0)
+    mean = grp.transform("mean")
+    flat = sd <= 1e-9 * mean.abs().clip(lower=1.0)          # equal values up to float rounding
+    st["z"] = (sign * (st.x - mean) / sd).where(~flat, 0.0)
     return st[["team_id", "season_end", "matches", "z"]]
 
 
