@@ -155,6 +155,32 @@ def _current_team(players: pd.DataFrame, stats: pd.DataFrame, teams: pd.DataFram
     return out
 
 
+def build_player_seasons(ctx: Context) -> pd.DataFrame:
+    """One row per (player, season, tier) of league rows in the window, with playing-time share.
+
+    rounds: Serie D -> max standings matches among the player's D teams (a mid-season mover is not
+    penalised); other tiers -> max appearances observed in that competition-season (floor min_rounds).
+    """
+    cfg, as_of = ctx.config, ctx.as_of
+    s = ctx.stats[ctx.stats.is_league].copy()
+    comp_rounds = s.groupby(["competition", "season_end"]).appearances.transform("max")
+    s["rounds"] = comp_rounds.clip(lower=cfg["rounds"]["min_rounds"])
+    st = ctx.standings[["team_id", "season_end", "matches"]].drop_duplicates(["team_id", "season_end"])
+    s = s.merge(st, on=["team_id", "season_end"], how="left")
+    is_d = (s.tier == "D") & s.matches.notna()
+    s.loc[is_d, "rounds"] = s.loc[is_d, "matches"]
+    s = s[s.season_end.between(as_of - cfg["window"] + 1, as_of)]
+    s["cards_w"] = s.yellow + 2 * s.double_yellow + 3 * s.red
+    agg = s.groupby(["player_id", "season_end", "tier"], as_index=False).agg(
+        minutes=("minutes", "sum"), appearances=("appearances", "sum"), goals=("goals", "sum"),
+        assists=("assists", "sum"), cards_w=("cards_w", "sum"), goals_conceded=("goals_conceded", "sum"),
+        clean_sheets=("clean_sheets", "sum"), rounds=("rounds", "max"))
+    agg["share"] = (agg.minutes / (agg.rounds * 90)).clip(0, 1)
+    agg["level"] = agg.tier.map(cfg["level"]).astype(float)
+    agg["decay"] = cfg["decay"] ** (as_of - agg.season_end)
+    return agg
+
+
 def prepare(tables: dict, config: dict, as_of: int) -> Context:
     log: dict = {}
     players = _prepare_players(tables["players"], config)
@@ -163,4 +189,5 @@ def prepare(tables: dict, config: dict, as_of: int) -> Context:
     players = players.merge(_current_team(players, stats, tables["teams"], as_of), on="player_id", how="left")
     ctx = Context(config=config, as_of=as_of, players=players, stats=stats, standings=standings,
                   tables={**tables, "log": log})
+    ctx.player_seasons = build_player_seasons(ctx)
     return ctx
