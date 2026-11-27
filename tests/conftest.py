@@ -234,3 +234,8 @@ def synthetic_players_ctx(cfg: dict, rows: list[tuple]):
                                      "appearances"])
     return Context(config=cfg, as_of=2026, players=players, stats=pd.DataFrame(), standings=pd.DataFrame(),
                    player_seasons=empty_ps)
+
+
+def final_of(tables: dict, cfg: dict, pid: int) -> float:
+    from scoring.pipeline import run_tables
+    return float(run_tables(tables, cfg).scores.set_index("player_id").punteggio_finale[pid])

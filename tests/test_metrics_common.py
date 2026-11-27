@@ -8,8 +8,7 @@ from scoring.config import load_config
 from scoring.metrics.base import REGISTRY, build_metrics
 
 _CFG = load_config()
-# TEMP until Task 11: only registered types
-METRIC_NAMES = [n for n, m in _CFG["metrics"].items() if m["type"] in REGISTRY]
+METRIC_NAMES = list(_CFG["metrics"])
 
 
 @pytest.mark.parametrize("name", METRIC_NAMES)
@@ -24,6 +23,10 @@ def test_metric_range_no_nan_all_players(ctx_mini, cfg, name):
 def test_metric_on_real_db(real_ctx, cfg, name):
     out = build_metrics(cfg, only=[name])[name].compute(real_ctx)
     assert len(out) == 4343 and out.score.between(0, 100).all() and out.score.notna().all()
+
+
+def test_every_configured_type_is_registered(cfg):
+    assert {m["type"] for m in cfg["metrics"].values()} <= set(REGISTRY)
 
 
 def test_unknown_metric_type_is_explicit_error(cfg):

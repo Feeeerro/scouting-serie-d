@@ -51,6 +51,11 @@ def build_metrics(config: dict, only: list[str] | None = None) -> dict[str, Metr
     unregistered type -> KeyError naming the metric."""
     import scoring.metrics  # noqa: F401  (registers all metric modules)
     configured = config["metrics"]
+    required_groups = set(config["roles"]) | {"GEN"}
+    for axis in ("rendimento", "mercato"):
+        missing = required_groups - set(config["weights"].get(axis, {}))
+        if missing:
+            raise ValueError(f"nessun peso '{axis}' per i gruppi di ruolo: {', '.join(sorted(missing))}")
     for axis, groups in config["weights"].items():
         for group, weights in groups.items():
             for m in weights:
