@@ -222,3 +222,15 @@ def set_all_ga_equal(tables: dict, season_end: int, value: float = 40) -> dict:
     st = t["standings"]
     st.loc[st.season == _season_label(season_end), "gol_conceded"] = value
     return t
+
+
+def synthetic_players_ctx(cfg: dict, rows: list[tuple]):
+    """Context with only players (role_group, age_ref); no stats."""
+    from scoring.context import Context
+    players = pd.DataFrame({"player_id": range(len(rows)), "role_group": [r[0] for r in rows],
+                            "age_ref": [r[1] for r in rows], "birth_year": None, "deadline": None,
+                            "height": float("nan")})
+    empty_ps = pd.DataFrame(columns=["player_id", "season_end", "tier", "share", "level", "decay", "minutes",
+                                     "appearances"])
+    return Context(config=cfg, as_of=2026, players=players, stats=pd.DataFrame(), standings=pd.DataFrame(),
+                   player_seasons=empty_ps)
