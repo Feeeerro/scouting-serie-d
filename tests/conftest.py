@@ -156,3 +156,48 @@ def ctx_with_pairs(tier: str, n: int, rate_x: float, rate_d: float, cfg: dict):
     return Context(config=cfg, as_of=2026, players=players, stats=pd.DataFrame(rows),
                    standings=pd.DataFrame(columns=["team_id", "season_end", "group_id", "matches", "points",
                                                    "gf", "ga"]))
+
+
+@pytest.fixture(scope="session")
+def real_ctx(real_db, cfg):
+    from scoring.pipeline import build_context
+    return build_context(real_db, cfg, 2026)
+
+
+@pytest.fixture(scope="session")
+def ctx_mini(mini_db, cfg):
+    from scoring.pipeline import build_context
+    return build_context(mini_db, cfg, 2026)
+
+
+def metric_out(name: str, tables_or_ctx, cfg: dict, as_of: int = 2026) -> pd.DataFrame:
+    from scoring.metrics.base import build_metrics
+    from scoring.pipeline import build_context_from_tables
+    ctx = tables_or_ctx if hasattr(tables_or_ctx, "players") else build_context_from_tables(tables_or_ctx, cfg, as_of)
+    return build_metrics(cfg, only=[name])[name].compute(ctx).set_index("player_id")
+
+
+def score_of(name: str, tables: dict, cfg: dict, pid: int) -> float:
+    return float(metric_out(name, tables, cfg).score[pid])
+
+
+def raw_of(name: str, tables_or_ctx, cfg: dict, pid: int) -> float:
+    return float(metric_out(name, tables_or_ctx, cfg).raw[pid])
+
+
+def prior_for(ctx, group: str, event: str) -> float:
+    """Independent re-computation of the role prior: Serie D, season as_of, minutes-weighted."""
+    ps = ctx.player_seasons
+    d = ps[(ps.tier == "D") & (ps.season_end == ctx.as_of)].merge(ctx.players[["player_id", "role_group"]])
+    g = d[d.role_group == group]
+    if g.minutes.sum() > 0:
+        return g[event].sum() / g.minutes.sum() * 90
+    return d[event].sum() / d.minutes.sum() * 90
+
+
+def add_goals(t, pid, s, d): return bump(t, pid, s, "gol", d)
+def add_assists(t, pid, s, d): return bump(t, pid, s, "assist", d)
+def add_cards(t, pid, s, d): return bump(t, pid, s, "yellow_cards", d)
+def add_minutes(t, pid, s, d): return bump(t, pid, s, "total_minutes", d)
+def add_goals_conceded(t, pid, s, d): return bump(t, pid, s, "gol_conceded", d)
+def add_clean_sheets(t, pid, s, d): return bump(t, pid, s, "clean_sheet", d)
