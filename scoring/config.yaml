@@ -24,7 +24,7 @@ roles:
 
 # Classificazione delle competizioni: prima regola che fa match (re.search).
 competition_rules:
-  - {tier: COPPA, pattern: "(?i)coppa|cup|copa |copa$|coupe|pokal|\\bkup\\b|beker|karikas|kupasi|kypello|trophy|ta[cç]a|bikar|cupen|play-?off|play-?out|poule|supercoppa|fase finale|viareggio|youth league|champions league|europa league|qual|libertadores|sudamericana|copinha|reducido|promotion stage|promoci|retrocessione|intermedio"}
+  - {tier: COPPA, pattern: "(?i)coppa|cup|copa |copa$|coupe|pokal|\\bkup\\b|kupa\\b|beker|karikas|kupasi|kypello|trophy|ta[cç]a|bikar|cupen|play-?off|play-?out|poule|supercoppa|fase finale|viareggio|youth league|champions league|europa league|qual|libertadores|sudamericana|copinha|reducido|promotion stage|promoci|retrocessione|intermedio"}
   - {tier: D, pattern: "^Serie D - [A-I]$"}
   - {tier: C, pattern: "^Serie C - [A-C]$"}
   - {tier: B, pattern: "^Serie B$"}
