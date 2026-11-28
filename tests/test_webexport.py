@@ -58,3 +58,8 @@ def test_write_is_valid_js_json(tmp_path, records):
     payload = json.loads(txt[len("window.SCOUTING_DATA = "):].rstrip().rstrip(";"))
     assert payload["meta"]["stagione"] == "2025/26" and len(payload["giocatori"]) == 11
     assert "NaN" not in txt
+
+
+def test_new_role_groups_exported(records):
+    by = {r["id"]: r for r in records}
+    assert by[NOSTAT_ID]["gruppo"] == "MED"       # 'Mediano' has its own group

@@ -21,7 +21,8 @@ def test_small_sample_shrunk(ctx_mini, cfg):
 
 
 def test_zero_minutes_is_role_prior(ctx_mini, cfg):
-    assert raw_of("gol_90", ctx_mini, cfg, NOSTAT_ID) == pytest.approx(prior_for(ctx_mini, "CEN", "goals"))
+    group = ctx_mini.role_groups[NOSTAT_ID]
+    assert raw_of("gol_90", ctx_mini, cfg, NOSTAT_ID) == pytest.approx(prior_for(ctx_mini, group, "goals"))
 
 
 def test_mini_db_uses_prior_coefficients(ctx_mini, cfg):

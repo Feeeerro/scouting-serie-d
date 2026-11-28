@@ -50,10 +50,12 @@ def test_trajectory_rising_positive(ctx_mini, cfg):
 def test_reliability_bounds_and_missing(ctx_mini, cfg):
     out = metric_out("affidabilita", ctx_mini, cfg)
     assert out.raw.between(0, 1).all()
-    # no seasons → mean of the CEN players' per-player means (independent recomputation)
+    # no seasons → mean of the same-role players' per-player means; no such player → population mean
     ps = ctx_mini.player_seasons.merge(ctx_mini.players[["player_id", "role_group"]])
-    cen = ps[ps.role_group == "CEN"].assign(r=lambda x: (x.share / 0.6).clip(upper=1))
-    assert out.raw[NOSTAT_ID] == pytest.approx(cen.groupby("player_id").r.mean().mean())
+    ps = ps.assign(r=(ps.share / 0.6).clip(upper=1))
+    same = ps[ps.role_group == ctx_mini.role_groups[NOSTAT_ID]]
+    pool = same if len(same) else ps
+    assert out.raw[NOSTAT_ID] == pytest.approx(pool.groupby("player_id").r.mean().mean())
 
 
 def test_height_missing_neutral(ctx_mini, cfg):

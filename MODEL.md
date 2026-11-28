@@ -50,9 +50,24 @@ Rendimento e per Mercato. Le soglie sono in `config.yaml` (`web`).
 - **confidenza** (0–1): minuti equivalenti nella finestra, divisi per una stagione intera di D. Non
   modifica il punteggio: dice al DS quanto fidarsi.
 
-I gruppi di ruolo sono POR, DC, TER, CEN, EST, TRQ, ALA, ATT, più GEN come rete di sicurezza per le
-etichette sconosciute. Nel database attuale GEN è vuoto. Le etichette generiche (Difesa,
-Centrocampo, Attacco) finiscono nel gruppo più plausibile con `ruolo_generico = 1`.
+I gruppi di ruolo sono POR, DC, TER, MED (mediani), CEN (centrocampisti), EST, TRQ, ALA, SP (seconde
+punte), ATT (punte centrali), più GEN come rete di sicurezza per le etichette sconosciute (vuoto nel
+database attuale). Le etichette generiche (Difesa, Centrocampo, Attacco) finiscono nel gruppo più
+plausibile con `ruolo_generico = 1`.
+
+Un'etichetta ha un gruppo proprio quando i dati della stagione 25/26 (giocatori con almeno 900')
+mostrano un profilo diverso:
+
+| Separati | Perché |
+|---|---|
+| Mediano / Centrocampista | 0,07 contro 0,10 gol per 90'; 73 contro 67 minuti a partita; più anziani (27 contro 25 anni), meno under (16% contro 30%). MED pesa meno gol e assist e più la solidità della squadra. |
+| Seconda punta / Punta centrale | +40% di assist (0,15 contro 0,11), 7 cm più basse; i gol sono simili. SP pesa di più gli assist e non usa l'altezza. |
+| Esterno / Ala (già separati) | 0,08 contro 0,24 gol per 90'. |
+
+Restano insieme destra e sinistra (terzini, esterni, ali), perché i loro numeri sono quasi identici.
+Separare ha spostato in media i mediani di −3 punti e i centrocampisti di +1: prima i mediani
+risultavano sopra la media dei centrocampisti su minuti e partite intere, un tratto del ruolo più
+che un merito individuale. Le seconde punte guadagnano in media +1, e fino a +7.
 
 ## Trattamenti dei dati (quelli che potrebbero mancare al tuo modello)
 

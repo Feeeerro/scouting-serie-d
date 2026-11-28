@@ -25,7 +25,9 @@ def test_classify_competition(cfg, name, tier):
     assert classify_competition(name, cfg["competition_rules"]) == tier
 
 
-@pytest.mark.parametrize("pos,exp", [("Portiere", ("POR", False)), ("Difesa", ("DC", True)),
+@pytest.mark.parametrize("pos,exp", [("Portiere", ("POR", False)), ("Mediano", ("MED", False)),
+                                     ("Centrocampista", ("CEN", False)), ("Seconda punta", ("SP", False)),
+                                     ("Punta centrale", ("ATT", False)), ("Difesa", ("DC", True)),
                                      ("Centrocampo", ("CEN", True)), ("Attacco", ("ATT", True)),
                                      ("Esterno di destra", ("EST", False)), ("Libero", ("GEN", True)),
                                      (None, ("GEN", True))])

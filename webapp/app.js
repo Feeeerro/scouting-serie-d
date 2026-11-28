@@ -17,11 +17,12 @@
   // ------------------------------------------------------------------ vocabolario
   const ROLES = [
     ["ALL", "Tutti", "giocatori"], ["POR", "Portieri", "portieri"], ["DC", "Difensori centrali", "difensori centrali"],
-    ["TER", "Terzini", "terzini"], ["CEN", "Centrocampisti", "centrocampisti"], ["EST", "Esterni", "esterni"],
-    ["TRQ", "Trequartisti", "trequartisti"], ["ALA", "Ali", "ali"], ["ATT", "Attaccanti", "attaccanti"],
+    ["TER", "Terzini", "terzini"], ["MED", "Mediani", "mediani"], ["CEN", "Centrocampisti", "centrocampisti"],
+    ["EST", "Esterni", "esterni"], ["TRQ", "Trequartisti", "trequartisti"], ["ALA", "Ali", "ali"],
+    ["SP", "Seconde punte", "seconde punte"], ["ATT", "Punte centrali", "punte centrali"],
     ["GEN", "Altri", "giocatori senza ruolo"],
   ];
-  const ROLE_SHORT = { POR: "POR", DC: "DC", TER: "TER", CEN: "CEN", EST: "EST", TRQ: "TRQ", ALA: "ALA", ATT: "ATT", GEN: "—" };
+  const ROLE_SHORT = { POR: "POR", DC: "DC", TER: "TER", MED: "MED", CEN: "CEN", EST: "EST", TRQ: "TRQ", ALA: "ALA", SP: "SP", ATT: "ATT", GEN: "—" };
   const ROLE_PLURAL = Object.fromEntries(ROLES.map((r) => [r[0], r[2]]));
   const PROFILES = [
     ["all", "Tutti"], ["top", "Bravi e appetibili"], ["bravo", "Bravi"], ["appetibile", "Appetibili"],

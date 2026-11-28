@@ -16,11 +16,13 @@ roles:
   POR: {labels: [Portiere], generic: []}
   DC:  {labels: [Difensore centrale], generic: [Difesa]}
   TER: {labels: [Terzino destro, Terzino sinistro], generic: []}
-  CEN: {labels: [Mediano, Centrocampista], generic: [Centrocampo]}
+  MED: {labels: [Mediano], generic: []}                    # separato da CEN: segna meno, più minuti a gara, ruolo più difensivo
+  CEN: {labels: [Centrocampista], generic: [Centrocampo]}
   EST: {labels: [Esterno di destra, Esterno di sinistra], generic: []}
   TRQ: {labels: [Trequartista], generic: []}
   ALA: {labels: [Ala destra, Ala sinistra], generic: []}
-  ATT: {labels: [Punta centrale, Seconda punta], generic: [Attacco]}
+  SP:  {labels: [Seconda punta], generic: []}              # separata da ATT: più assist (+40%), 7 cm più bassa
+  ATT: {labels: [Punta centrale], generic: [Attacco]}
 
 # Classificazione delle competizioni: prima regola che fa match (re.search).
 competition_rules:
@@ -93,20 +95,24 @@ weights:
     POR: {titolarita: .25, por_gol_subiti: .20, por_con_senza: .15, por_clean_sheet: .10, difesa_squadra: .10, punti_squadra: .05, livello_carriera: .15}
     DC:  {titolarita: .25, minuti_per_presenza: .10, gol_90: .05, difesa_squadra: .20, punti_squadra: .10, disciplina: .10, livello_carriera: .20}
     TER: {titolarita: .25, minuti_per_presenza: .10, gol_90: .05, assist_90: .10, difesa_squadra: .15, punti_squadra: .10, disciplina: .05, livello_carriera: .20}
+    MED: {titolarita: .25, minuti_per_presenza: .10, gol_90: .05, assist_90: .05, difesa_squadra: .15, punti_squadra: .10, disciplina: .10, livello_carriera: .20}
     CEN: {titolarita: .25, minuti_per_presenza: .10, gol_90: .10, assist_90: .10, difesa_squadra: .05, punti_squadra: .10, disciplina: .10, livello_carriera: .20}
     EST: {titolarita: .20, minuti_per_presenza: .05, gol_90: .15, assist_90: .20, attacco_squadra: .05, punti_squadra: .10, disciplina: .05, livello_carriera: .20}
     TRQ: {titolarita: .20, minuti_per_presenza: .05, gol_90: .20, assist_90: .20, attacco_squadra: .05, punti_squadra: .10, livello_carriera: .20}
     ALA: {titolarita: .20, minuti_per_presenza: .05, gol_90: .25, assist_90: .20, attacco_squadra: .05, punti_squadra: .05, livello_carriera: .20}
+    SP:  {titolarita: .20, minuti_per_presenza: .05, gol_90: .25, assist_90: .20, attacco_squadra: .05, punti_squadra: .05, livello_carriera: .20}
     ATT: {titolarita: .20, minuti_per_presenza: .05, gol_90: .35, assist_90: .10, attacco_squadra: .05, punti_squadra: .05, livello_carriera: .20}
     GEN: {titolarita: .35, minuti_per_presenza: .10, gol_90: .10, assist_90: .10, punti_squadra: .15, livello_carriera: .20}
   mercato:
     POR: {eta: .25, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .10}
     DC:  {eta: .25, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .10}
     TER: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    MED: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
     CEN: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
     EST: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
     TRQ: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
     ALA: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
+    SP:  {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
     ATT: {eta: .30, fascia_under: .20, traiettoria: .20, affidabilita: .15, contratto: .10, altezza: .05}
     GEN: {eta: .30, fascia_under: .25, traiettoria: .20, affidabilita: .15, contratto: .10}
 
