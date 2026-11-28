@@ -44,12 +44,13 @@ def _cmd_report(args) -> int:
 def _cmd_web(args) -> int:
     from datetime import date
     from scoring.pipeline import run
-    from scoring.webexport import build_web_records, write_web_data
+    from scoring.webexport import build_web_records, role_points, write_web_data
     cfg = load_config(args.config)
     res = run(args.db, cfg)
     meta = {"stagione": "2025/26", "mercato": "2026/27", "generato": date.today().isoformat(),
             "under": cfg["under_years"], "soglia_bravo": cfg["web"]["bravo_pct"],
-            "soglia_appetibile": cfg["web"]["appetibile_pct"]}
+            "soglia_appetibile": cfg["web"]["appetibile_pct"], "peso_qualita": cfg["final_weight"],
+            "pesi": role_points(cfg)}
     path = write_web_data(build_web_records(res, cfg), Path(args.out), meta)
     print(f"scritto: {path} ({len(res.scores)} giocatori)")
     return 0

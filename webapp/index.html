@@ -42,12 +42,16 @@
           <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
           Preferiti <span class="views__count" id="fav-count">0</span>
         </button>
+        <button type="button" class="views__btn" data-view="info">
+          <svg class="icon icon--plain" aria-hidden="true"><use href="#i-info"/></svg>
+          Come funziona
+        </button>
       </nav>
     </div>
   </header>
 
   <main id="main" class="page">
-    <section class="filters" aria-labelledby="filters-title">
+    <section class="filters" id="filters" aria-labelledby="filters-title">
       <h1 class="visually-hidden" id="filters-title">Trova giocatori</h1>
 
       <div class="filters__row">
@@ -101,7 +105,7 @@
             <div><dt><span class="badge badge--top"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Bravo e appetibile</span></dt>
               <dd>Entrambe le cose: sono i profili da guardare per primi.</dd></div>
             <div><dt>Voto complessivo</dt>
-              <dd>Da 0 a 100: per due terzi qualità in campo, per un terzo appetibilità. La posizione (es. "3° di 458 portieri") è la classifica nel suo ruolo.</dd></div>
+              <dd>Da 0 a 100: per due terzi qualità in campo, per un terzo appetibilità. La posizione (es. "3° di 458 portieri") è la classifica nel suo ruolo. Pesi e trattamento dei dati sono nella sezione <a href="#vista=come-funziona">Come funziona</a>.</dd></div>
             <div><dt>Dati</dt>
               <dd>"Pochi dati" vuol dire che ha giocato poco nelle ultime stagioni: il voto è più incerto e va verificato dal vivo.</dd></div>
           </dl>
@@ -109,7 +113,7 @@
       </details>
     </section>
 
-    <div class="board">
+    <div class="board" id="board">
       <section class="card map" aria-labelledby="map-title">
         <div class="card__head">
           <h2 class="card__title" id="map-title">Mappa del mercato</h2>
@@ -148,6 +152,161 @@
         <div class="list__more"><button type="button" class="btn" id="more" hidden>Mostra altri</button></div>
       </section>
     </div>
+
+    <section class="info" id="info" aria-labelledby="info-title" tabindex="-1" hidden>
+      <div class="card info__block">
+        <h1 class="info__title" id="info-title">Come funziona il voto</h1>
+        <p class="info__lead">Il voto aiuta a scegliere chi andare a vedere. Mette insieme due domande che un direttore sportivo si fa sempre: <strong>quanto rende oggi questo giocatore?</strong> e <strong>quanto conviene prenderlo?</strong> Ogni giocatore viene confrontato solo con quelli del suo ruolo.</p>
+
+        <div class="cmap" aria-label="Mappa concettuale del voto">
+          <div class="cm-node cm-src"><b>Dati Transfermarkt</b><span>Rose di Serie D 2025/26 e carriere · ultime 4 stagioni, l'ultima pesa la metà</span></div>
+          <div class="cm-down" aria-hidden="true"></div>
+          <div class="cm-node cm-total"><b>Voto complessivo da 0 a 100</b><span>Due terzi qualità in campo, un terzo appetibilità di mercato</span></div>
+          <div class="cm-split" aria-hidden="true"></div>
+          <div class="cm-branches">
+            <div class="cm-branch cm-q">
+              <div class="cm-head"><b>Qualità in campo</b><span>Quanto rende oggi · 65 punti su 100</span></div>
+              <ul class="cm-leaves">
+                <li><b>Quanto gioca</b><span>Il segnale più importante</span></li>
+                <li><b>Esperienza</b><span>In C conta più che in D</span></li>
+                <li><b>Gol e assist</b><span>Contano di più in attacco</span></li>
+                <li><b>La squadra quando c'è lui</b><span>Subisce poco, segna, fa punti</span></li>
+                <li><b>Disciplina</b><span>Pochi cartellini, poche squalifiche</span></li>
+                <li><b>Solo per i portieri</b><span>Gol subiti, porta inviolata, con e senza di lui</span></li>
+              </ul>
+            </div>
+            <div class="cm-branch cm-m">
+              <div class="cm-head"><b>Appetibilità di mercato</b><span>Quanto conviene prenderlo · 35 punti su 100</span></div>
+              <ul class="cm-leaves">
+                <li><b>Età</b><span>Il meglio tra 24 e 29 anni</span></li>
+                <li><b>Regola under</b><span>Classi 2006, 2007, 2008</span></li>
+                <li><b>In crescita</b><span>Gioca sempre di più</span></li>
+                <li><b>Continuità</b><span>Presente ogni stagione</span></li>
+                <li><b>Contratto</b><span>In scadenza a giugno 2026</span></li>
+                <li><b>Fisicità</b><span>Portieri, difensori centrali, punte</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="cm-read">
+            <div class="cm-node"><b>Confronto tra pari</b><span>Ogni ruolo fa classifica a sé</span></div>
+            <div class="cm-node"><b>Bravo, appetibile</b><span>Nel 30% migliore del ruolo</span></div>
+            <div class="cm-node"><b>Pochi dati</b><span>Voto prudente, da vedere dal vivo</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card info__block">
+        <h2 class="info__h2">Quanto pesa ogni voce, ruolo per ruolo</h2>
+        <p class="info__p">I pesi sono espressi in <strong>punti sul voto finale</strong>. Ogni voce porta da 0 al suo massimo, in proporzione a quanto il giocatore è bravo in quella voce rispetto ai pari ruolo; il voto è la somma di tutte le voci.</p>
+        <fieldset class="chips" id="w-roles"><legend class="field__label">Scegli il ruolo</legend></fieldset>
+        <div class="w-scale"><span>Qualità in campo: <b id="w-qpts">65</b> punti</span><span>Appetibilità: <b id="w-mpts">35</b> punti</span></div>
+        <div class="w-stack" id="w-stack" aria-hidden="true"></div>
+        <div class="w-cols">
+          <div><h3 class="w-head w-head--q">Qualità in campo</h3><div id="w-q"></div></div>
+          <div><h3 class="w-head w-head--m">Appetibilità di mercato</h3><div id="w-m"></div></div>
+        </div>
+        <p class="w-ex" id="w-ex"></p>
+        <h3 class="info__h3">Tutti i ruoli a confronto</h3>
+        <p class="info__p">Punti massimi che ogni voce porta al voto finale (su 100). Il trattino indica una voce che per quel ruolo non conta.</p>
+        <div class="w-tablewrap"><table class="w-table" id="w-table"></table></div>
+      </div>
+
+      <div class="card info__block">
+        <h2 class="info__h2">Come trattiamo i dati</h2>
+        <div class="rules">
+          <h3 class="info__h3">Regole valide per tutte le voci</h3>
+          <ol>
+            <li><strong>Ultime 4 stagioni.</strong> La 2025/26 pesa circa la metà, la 2024/25 un quarto, le due precedenti il resto. Le stagioni più vecchie non entrano nel voto.</li>
+            <li><strong>Solo campionati.</strong> Coppe, playoff, playout e tornei sono esclusi: poche partite e contesto diverso.</li>
+            <li><strong>Le altre categorie vengono convertite in "Serie D".</strong> Un gol in C vale circa 1,8 gol in D: il valore è stimato da 668 giocatori passati dalla C alla D. La Primavera vale meno (Primavera 1 circa 0,8, Primavera 2 circa 0,7) e non arriva mai al valore della D.</li>
+            <li><strong>Chi ha giocato poco viene avvicinato alla media del ruolo.</strong> Due gol in 200 minuti non bastano per sembrare un bomber: è come se a quei minuti si aggiungessero alcune partite "da giocatore medio". Più minuti ha giocato, più il voto dipende solo da lui.</li>
+            <li><strong>Il voto della voce è una classifica tra pari ruolo, da 0 a 100.</strong> 80 vuol dire meglio dell'80% dei giocatori del suo ruolo. Fanno eccezione età, regola under e contratto, che hanno valori fissi.</li>
+            <li><strong>Valori vuoti.</strong> Un gol o un cartellino vuoto vale zero. Un giocatore in rosa ma mai entrato ha zero minuti. Un giocatore senza dati riceve un valore neutro, non viene escluso.</li>
+          </ol>
+        </div>
+        <div class="dt-actions"><button type="button" class="btn btn--ghost" id="dt-toggle">Apri tutte le schede</button></div>
+
+        <h3 class="info__h3 dt-group dt-group--q">Qualità in campo</h3>
+        <div class="dt-list">
+          <details class="dt dt--q"><summary><b>Quanto gioca</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Minuti giocati in campionato.</dd></div>
+            <div><dt>Calcolo</dt><dd>Minuti giocati diviso minuti disponibili (giornate × 90). Una stagione in categoria superiore conta di più (C ×1,35, B ×1,70), la Primavera meno (×0,85 o ×0,70). Chi ha cambiato squadra a metà stagione non viene penalizzato: i minuti delle due squadre si sommano.</dd></div>
+            <div><dt>Se manca</dt><dd>Le stagioni in cui non era in rosa non contano; mai sceso in campo = zero.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Parte dall'inizio</b><span>giocatori di movimento</span></summary><dl>
+            <div><dt>Dati</dt><dd>Minuti e presenze.</dd></div>
+            <div><dt>Calcolo</dt><dd>Minuti per presenza: vicino a 90 è un titolare fisso, intorno a 30 entra dalla panchina. Con poche presenze il valore resta vicino alla media del ruolo.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessuna presenza = media del ruolo.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Gol</b><span>giocatori di movimento</span></summary><dl>
+            <div><dt>Dati</dt><dd>Gol e minuti in campionato.</dd></div>
+            <div><dt>Calcolo</dt><dd>Gol ogni 90 minuti, convertiti in "Serie D" se segnati in altre categorie, poi avvicinati alla media del ruolo se ha giocato poco.</dd></div>
+            <div><dt>Se manca</dt><dd>Mai sceso in campo = media del ruolo.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Assist</b><span>giocatori di movimento</span></summary><dl>
+            <div><dt>Dati</dt><dd>Assist e minuti in campionato.</dd></div>
+            <div><dt>Calcolo</dt><dd>Come per i gol: assist ogni 90 minuti, convertiti in "Serie D" e avvicinati alla media del ruolo.</dd></div>
+            <div><dt>Se manca</dt><dd>Assist vuoti = zero; mai sceso in campo = media del ruolo.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Squadra solida con lui</b><span>portieri, difesa, centrocampo</span></summary><dl>
+            <div><dt>Dati</dt><dd>Classifica del girone: gol subiti per partita.</dd></div>
+            <div><dt>Calcolo</dt><dd>Si misura quanto la sua squadra subisce meno (o più) della media del girone. Questo merito gli viene attribuito in proporzione ai minuti giocati: se gioca il 90% delle partite lo prende quasi tutto, se gioca il 10% quasi niente.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessuna stagione in Serie D = neutro.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Squadra che segna con lui</b><span>esterni, trequartisti, attacco</span></summary><dl>
+            <div><dt>Dati</dt><dd>Classifica del girone: gol fatti per partita.</dd></div>
+            <div><dt>Calcolo</dt><dd>Stesso metodo della voce precedente, con i gol fatti invece dei gol subiti.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessuna stagione in Serie D = neutro.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Risultati con lui</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Classifica del girone: punti per partita.</dd></div>
+            <div><dt>Calcolo</dt><dd>Stesso metodo, con i punti fatti dalla squadra.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessuna stagione in Serie D = neutro.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Disciplina</b><span>difesa, centrocampo, esterni</span></summary><dl>
+            <div><dt>Dati</dt><dd>Ammonizioni ed espulsioni.</dd></div>
+            <div><dt>Calcolo</dt><dd>Giallo = 1, doppio giallo = 2, rosso = 3, ogni 90 minuti, avvicinato alla media del ruolo. Meno cartellini vuol dire voto più alto.</dd></div>
+            <div><dt>Se manca</dt><dd>Mai sceso in campo = media del ruolo.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Esperienza</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Minuti e categoria di ogni stagione.</dd></div>
+            <div><dt>Calcolo</dt><dd>Per ogni stagione: quanto ha giocato × livello della categoria × peso della stagione. I valori si sommano, quindi più stagioni da titolare, soprattutto in C o più in alto, alzano il voto.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessuna stagione = zero.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Gol subiti</b><span>portieri</span></summary><dl>
+            <div><dt>Dati</dt><dd>Gol subiti dal portiere e classifica del girone.</dd></div>
+            <div><dt>Calcolo</dt><dd>Gol subiti da lui ogni 90 minuti, confrontati con la media del girone. Se ha giocato poco, il valore resta vicino a "nella media".</dd></div>
+            <div><dt>Se manca</dt><dd>Mai sceso in campo = neutro.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Porta inviolata</b><span>portieri</span></summary><dl>
+            <div><dt>Dati</dt><dd>Partite senza gol subiti e presenze.</dd></div>
+            <div><dt>Calcolo</dt><dd>Quota di partite chiuse senza subire gol, avvicinata alla media dei portieri se ha poche presenze.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessuna presenza = media dei portieri.</dd></div></dl></details>
+          <details class="dt dt--q"><summary><b>Fa la differenza</b><span>portieri</span></summary><dl>
+            <div><dt>Dati</dt><dd>Gol subiti dal portiere e dalla sua squadra.</dd></div>
+            <div><dt>Calcolo</dt><dd>Quanti gol subisce la squadra quando in porta c'è un altro, meno quanti ne subisce con lui. Se la differenza è positiva, lui fa meglio. Conta tanto più quanto entrambi i portieri hanno giocato abbastanza.</dd></div>
+            <div><dt>Se manca</dt><dd>Nessun confronto possibile = neutro.</dd></div></dl></details>
+        </div>
+
+        <h3 class="info__h3 dt-group dt-group--m">Appetibilità di mercato</h3>
+        <div class="dt-list">
+          <details class="dt dt--m"><summary><b>Età</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Data di nascita.</dd></div>
+            <div><dt>Calcolo</dt><dd>Età a gennaio 2027, su una scala fissa: 17 anni = 55, 21 = 90, 24–29 = 100, 32 = 75, 35 = 40. Per i portieri la scala è spostata di due anni.</dd></div>
+            <div><dt>Se manca</dt><dd>Neutro (50).</dd></div></dl></details>
+          <details class="dt dt--m"><summary><b>Regola under</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Anno di nascita.</dd></div>
+            <div><dt>Calcolo</dt><dd>100 se nato nel 2006, 2007 o 2008 (gli under del 2026/27), altrimenti 0. Un classe 2005 era under nel 2025/26 e ora non lo è più.</dd></div>
+            <div><dt>Se manca</dt><dd>Zero.</dd></div></dl></details>
+          <details class="dt dt--m"><summary><b>In crescita</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Spazio in campo delle ultime 3 stagioni.</dd></div>
+            <div><dt>Calcolo</dt><dd>Si guarda se la quota di minuti giocati (pesata per la categoria) sale o scende da una stagione all'altra. Con poche stagioni il giudizio resta prudente, vicino a "stabile".</dd></div>
+            <div><dt>Se manca</dt><dd>Una sola stagione = stabile.</dd></div></dl></details>
+          <details class="dt dt--m"><summary><b>Continuità</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Minuti di ogni stagione in rosa.</dd></div>
+            <div><dt>Calcolo</dt><dd>Per ogni stagione si guarda quanto si è avvicinato a giocare il 60% dei minuti (oltre il 60% conta come pieno), poi si fa la media. Indica anche chi si ferma spesso per infortunio.</dd></div>
+            <div><dt>Se manca</dt><dd>Media del ruolo.</dd></div></dl></details>
+          <details class="dt dt--m"><summary><b>Contratto</b><span>tutti i ruoli</span></summary><dl>
+            <div><dt>Dati</dt><dd>Data di scadenza del contratto.</dd></div>
+            <div><dt>Calcolo</dt><dd>Valori fissi: in scadenza entro giugno 2026 = 100, scadenza non indicata = 70, fino al 2027 = 40, contratto più lungo = 20.</dd></div>
+            <div><dt>Se manca</dt><dd>70.</dd></div></dl></details>
+          <details class="dt dt--m"><summary><b>Fisicità</b><span>portieri, difensori centrali, punte centrali</span></summary><dl>
+            <div><dt>Dati</dt><dd>Altezza.</dd></div>
+            <div><dt>Calcolo</dt><dd>Altezza confrontata con i pari ruolo. Le altezze impossibili, sotto i 150 cm, sono trattate come dato mancante.</dd></div>
+            <div><dt>Se manca</dt><dd>Neutro (50).</dd></div></dl></details>
+        </div>
+      </div>
+    </section>
 
     <p class="footnote">
       Dati Transfermarkt delle rose di Serie D 2025/26 e delle carriere dal 2014/15, elaborati con un modello

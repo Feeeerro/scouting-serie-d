@@ -63,3 +63,14 @@ def test_write_is_valid_js_json(tmp_path, records):
 def test_new_role_groups_exported(records):
     by = {r["id"]: r for r in records}
     assert by[NOSTAT_ID]["gruppo"] == "MED"       # 'Mediano' has its own group
+
+
+def test_role_points_sum_to_100_and_match_config(cfg):
+    from scoring.webexport import role_points
+    pts = role_points(cfg)
+    assert set(pts) == set(cfg["roles"])
+    for group, p in pts.items():
+        assert sum(p.values()) == pytest.approx(100, abs=0.01), group
+    assert pts["ATT"]["gol_90"] == pytest.approx(0.35 * 65, abs=0.01)
+    assert pts["DC"]["altezza"] == pytest.approx(0.10 * 35, abs=0.01)
+    assert "por_con_senza" not in pts["ATT"]

@@ -34,13 +34,13 @@
   };
   // Componenti del modello, spiegate senza gergo statistico.
   const COMP = {
-    titolarita: ["Titolarità", "Quanto lo fa giocare l'allenatore (pesa di più se in categorie superiori)."],
+    titolarita: ["Quanto gioca", "Quanto lo fa giocare l'allenatore (pesa di più se in categorie superiori)."],
     minuti_per_presenza: ["Parte dall'inizio", "Gioca le partite intere o entra dalla panchina."],
     gol_90: ["Gol", "Gol segnati in rapporto ai minuti giocati."],
     assist_90: ["Assist", "Assist in rapporto ai minuti giocati."],
-    difesa_squadra: ["Solidità della squadra", "Quando gioca lui, la sua squadra subisce meno della media del girone."],
-    attacco_squadra: ["Squadra che segna", "Quando gioca lui, la sua squadra segna più della media del girone."],
-    punti_squadra: ["Risultati della squadra", "Quando gioca lui, la sua squadra fa più punti della media del girone."],
+    difesa_squadra: ["Squadra solida con lui", "Quando gioca lui, la sua squadra subisce meno della media del girone."],
+    attacco_squadra: ["Squadra che segna con lui", "Quando gioca lui, la sua squadra segna più della media del girone."],
+    punti_squadra: ["Risultati con lui", "Quando gioca lui, la sua squadra fa più punti della media del girone."],
     disciplina: ["Disciplina", "Pochi cartellini, quindi poche squalifiche."],
     livello_carriera: ["Esperienza", "Ha giocato con continuità nelle ultime stagioni, anche in categorie superiori."],
     por_gol_subiti: ["Gol subiti", "Subisce meno gol della media del suo girone."],
@@ -50,7 +50,7 @@
     fascia_under: ["Regola under", "Nato in un'annata che conta come under nel 2026/27."],
     traiettoria: ["In crescita", "Il suo spazio in campo è aumentato nelle ultime stagioni."],
     affidabilita: ["Continuità", "Gioca con regolarità stagione dopo stagione."],
-    contratto: ["Disponibilità", "Contratto in scadenza: più facile da prendere."],
+    contratto: ["Contratto", "Contratto in scadenza: più facile da prendere."],
     altezza: ["Fisicità", "Altezza rispetto ai pari ruolo."],
   };
   const FIELD_COMPS = ["titolarita", "minuti_per_presenza", "gol_90", "assist_90", "por_gol_subiti", "por_con_senza",
@@ -108,13 +108,14 @@
 
   function readHash() {
     const h = new URLSearchParams(location.hash.slice(1));
-    state.view = h.get("vista") === "preferiti" ? "fav" : "all";
+    state.view = { preferiti: "fav", "come-funziona": "info" }[h.get("vista")] || "all";
     state.role = ROLES.some((r) => r[0] === h.get("ruolo")) ? h.get("ruolo") : "ALL";
     state.profile = PROFILES.some((p) => p[0] === h.get("profilo")) ? h.get("profilo") : "all";
   }
   function writeHash() {
     const h = new URLSearchParams();
     if (state.view === "fav") h.set("vista", "preferiti");
+    if (state.view === "info") h.set("vista", "come-funziona");
     if (state.role !== "ALL") h.set("ruolo", state.role);
     if (state.profile !== "all") h.set("profilo", state.profile);
     const s = h.toString();
@@ -192,7 +193,8 @@
     document.querySelector(".views").addEventListener("click", (e) => {
       const b = e.target.closest("[data-view]"); if (!b) return;
       state.view = b.dataset.view; state.limit = PAGE; render();
-      $("lista").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      $(state.view === "info" ? "info" : "lista").focus({ preventScroll: true });
     });
     $("more").addEventListener("click", () => { state.limit += PAGE; render(); });
     $("rows").addEventListener("click", onRowClick);
@@ -236,6 +238,9 @@
     });
     $("fav-count").textContent = favStore.ids().length;
     $("fav-actions").hidden = state.view !== "fav";
+    const info = state.view === "info";
+    $("filters").hidden = info; $("board").hidden = info; $("info").hidden = !info;
+    if (info) { renderWeights(); return; }
 
     // conteggi per ruolo e profilo con gli altri filtri attivi
     const roleCounts = {}; const profCounts = { all: 0, top: 0, bravo: 0, appetibile: 0 };
@@ -348,6 +353,60 @@
         <text class="q-label" x="${x(1.5)}" y="${y(97)}" fill="var(--bravo)">BRAVI</text>
         <text class="q-label" x="${x(99)}" y="${y(2)}" text-anchor="end" fill="var(--app)">APPETIBILI</text>
       </g>`;
+  }
+
+  // ------------------------------------------------------------------ pagina "Come funziona"
+  const PESI = (DATA.meta && DATA.meta.pesi) || {};
+  const W_ROLES = ROLES.filter((r) => PESI[r[0]]);
+  let wRole = W_ROLES.some((r) => r[0] === "ATT") ? "ATT" : (W_ROLES[0] || [""])[0];
+  const fmtPt = (v) => (Math.round(v * 10) / 10).toLocaleString("it-IT");
+  let weightsBuilt = false;
+
+  function buildWeights() {
+    $("w-roles").insertAdjacentHTML("beforeend", W_ROLES.map((r) =>
+      `<button type="button" class="chip" data-wrole="${r[0]}" aria-pressed="false">${r[1]}</button>`).join(""));
+    $("w-roles").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-wrole]"); if (!b) return;
+      wRole = b.dataset.wrole; renderWeights();
+    });
+    const all = Object.values(PESI).flatMap((p) => Object.values(p));
+    const max = Math.max(...all, 1);
+    const cell = (v, kind) => v == null ? '<td class="none">–</td>'
+      : `<td style="background:${kind === "q" ? "rgba(22,163,74," : "rgba(217,119,6,"}${(0.1 + 0.6 * v / max).toFixed(2)})">${fmtPt(v)}</td>`;
+    const rows = (keys, kind) => keys.filter((k) => W_ROLES.some((r) => PESI[r[0]][k] != null))
+      .map((k) => `<tr><th scope="row">${COMP[k][0]}</th>${W_ROLES.map((r) => cell(PESI[r[0]][k], kind)).join("")}</tr>`).join("");
+    const q = Math.round(((DATA.meta && DATA.meta.peso_qualita) || 0.65) * 100);
+    $("w-table").innerHTML = `<thead><tr><th scope="col">Voce</th>${W_ROLES.map((r) => `<th scope="col" data-col="${r[0]}" title="${r[1]}">${ROLE_SHORT[r[0]]}</th>`).join("")}</tr></thead>
+      <tbody><tr class="sec sec--q"><td colspan="${W_ROLES.length + 1}">Qualità in campo (${q} punti)</td></tr>${rows(FIELD_COMPS, "q")}
+      <tr class="sec sec--m"><td colspan="${W_ROLES.length + 1}">Appetibilità di mercato (${100 - q} punti)</td></tr>${rows(MARKET_COMPS, "m")}</tbody>`;
+    $("w-qpts").textContent = q; $("w-mpts").textContent = 100 - q;
+    weightsBuilt = true;
+  }
+
+  function renderWeights() {
+    if (!W_ROLES.length) return;
+    if (!weightsBuilt) buildWeights();
+    const P = PESI[wRole];
+    document.querySelectorAll("#w-roles [data-wrole]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wrole === wRole)));
+    document.querySelectorAll("#w-table th[data-col]").forEach((th) => th.classList.toggle("is-sel", th.dataset.col === wRole));
+    const items = (keys) => keys.filter((k) => P[k] != null).sort((a, b) => P[b] - P[a]);
+    const qk = items(FIELD_COMPS), mk = items(MARKET_COMPS);
+    const tot = (ks) => ks.reduce((a, k) => a + P[k], 0);
+    const max = Math.max(...Object.values(P));
+    $("w-stack").innerHTML = [...qk.map((k) => [k, "q"]), ...mk.map((k) => [k, "m"])].map(([k, c]) =>
+      `<div class="w-seg w-seg--${c}" style="flex:${P[k]}" title="${COMP[k][0]}: ${fmtPt(P[k])} punti">${P[k] >= 9 ? COMP[k][0] : ""}</div>`).join("");
+    const rowsHtml = (ks, color, total) => ks.map((k) => `<div class="w-row">
+        <span class="w-row__name">${COMP[k][0]}</span><span class="w-row__pts">${fmtPt(P[k])} punti</span>
+        <div class="w-row__bar"><div class="w-row__fill" style="width:${(P[k] / max * 100).toFixed(1)}%;background:${color}"></div></div>
+        <span class="w-row__desc">${COMP[k][1]} · ${Math.round(P[k] / total * 100)}% del ramo</span></div>`).join("");
+    $("w-q").innerHTML = rowsHtml(qk, "var(--bravo-dot)", tot(qk));
+    $("w-m").innerHTML = rowsHtml(mk, "var(--app-dot)", tot(mk));
+    const top = [...qk, ...mk].sort((a, b) => P[b] - P[a])[0];
+    const role = ROLES.find((r) => r[0] === wRole)[1].toLowerCase();
+    const art = { ALA: "le", SP: "le", ATT: "le", EST: "gli" }[wRole] || "i";
+    $("w-ex").innerHTML = `<strong>Esempio.</strong> Per ${art} ${esc(role)} la voce che pesa di più è "${COMP[top][0]}", che vale fino a ${fmtPt(P[top])} punti.
+      Un giocatore che in quella voce è meglio dell'80% dei pari ruolo prende 0,8 × ${fmtPt(P[top])} = ${fmtPt(P[top] * 0.8)} punti.
+      Il voto finale è la somma dei punti di tutte le voci.`;
   }
 
   // ------------------------------------------------------------------ scheda giocatore
@@ -505,6 +564,12 @@
     target.focus({ preventScroll: true });
   });
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
+  $("dt-toggle").addEventListener("click", (e) => {
+    const all = [...document.querySelectorAll("#info details.dt")];
+    const open = !all.every((d) => d.open);
+    all.forEach((d) => { d.open = open; });
+    e.currentTarget.textContent = open ? "Chiudi tutte le schede" : "Apri tutte le schede";
+  });
   window.addEventListener("hashchange", () => { readHash(); state.limit = PAGE; render(); });
   render();
   if (!favStore.ok) toast("Attenzione: questo browser non permette di salvare i preferiti.");

@@ -29,6 +29,15 @@ Il database originale viene aperto in sola lettura. I risultati vanno in:
   scadenza e ricerca per nome;
 - la scheda di ogni giocatore spiegata in linguaggio da campo.
 
+La sezione "Come funziona" contiene tre parti:
+- la mappa concettuale del voto;
+- i pesi di ogni voce per ruolo, in punti sul voto finale, letti da `config.yaml` al momento
+  dell'esportazione;
+- una scheda per ogni voce, che spiega a parole come viene trattato il dato.
+
+I testi delle schede sono scritti a mano in `webapp/index.html`: se cambi un parametro citato nei
+testi (per esempio i moltiplicatori di categoria o la curva dell'età), aggiorna anche lì.
+
 I preferiti e le note restano nel browser di quel computer (localStorage) e si esportano in CSV
 per Excel. Dopo aver ricalcolato i punteggi, rigenera i dati con:
 

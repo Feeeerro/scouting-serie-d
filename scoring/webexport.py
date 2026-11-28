@@ -25,6 +25,22 @@ def classify(q_pct: float, m_pct: float, thr_q: float, thr_m: float) -> str:
     return "top" if good and attractive else "bravo" if good else "appetibile" if attractive else ""
 
 
+def role_points(config: dict) -> dict[str, dict[str, float]]:
+    """Points (out of 100) each component can bring to the final score, per role group:
+    weight within its axis (normalised) × final_weight (Rendimento) or 1 − final_weight (Mercato)."""
+    w = config["final_weight"]
+    out = {}
+    for group in config["roles"]:
+        pts = {}
+        for axis, share in (("rendimento", w), ("mercato", 1 - w)):
+            weights = config["weights"][axis][group]
+            total = sum(weights.values())
+            for metric, v in weights.items():
+                pts[metric] = round(v / total * share * 100, 2)
+        out[group] = pts
+    return out
+
+
 def _season_label(season_end: int) -> str:
     return f"{(season_end - 1) % 100:02d}/{season_end % 100:02d}"
 
