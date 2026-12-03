@@ -99,7 +99,7 @@ def _clean(v):
     return v
 
 
-def build_web_records(result, config: dict) -> list[dict]:
+def build_web_records(result, config: dict, history: dict | None = None) -> list[dict]:
     web = config.get("web", {})
     thr_q, thr_m = web.get("bravo_pct", 70), web.get("appetibile_pct", 70)
     s = result.scores.set_index("player_id")
@@ -134,6 +134,7 @@ def build_web_records(result, config: dict) -> list[dict]:
             "stagione": facts.get(pid),
             "categoria_top": cat[0] if cat else None, "categoria_top_stagione": cat[1] if cat else None,
             "componenti": comps,
+            "storico": (history or {}).get(pid, []),
         })
     return records
 

@@ -100,3 +100,11 @@ def test_season_history(mini_db, cfg):
 
     # un giocatore senza statistiche non ha storico
     assert NOSTAT_ID not in storico
+
+
+def test_records_include_history(mini_db, cfg):
+    storico = {ATT1_ID: [{"stagione": "25/26", "voto": 80.0, "qualita": 82.0, "appetibilita": 76.0}]}
+    records = build_web_records(run(mini_db, cfg), cfg, storico)
+    by = {r["id"]: r for r in records}
+    assert by[ATT1_ID]["storico"] == storico[ATT1_ID]
+    assert by[NOSTAT_ID]["storico"] == []          # chi non ha storico riceve una lista vuota
