@@ -74,3 +74,29 @@ def test_role_points_sum_to_100_and_match_config(cfg):
     assert pts["ATT"]["gol_90"] == pytest.approx(0.35 * 65, abs=0.01)
     assert pts["DC"]["altezza"] == pytest.approx(0.10 * 35, abs=0.01)
     assert "por_con_senza" not in pts["ATT"]
+
+def test_season_history(mini_db, cfg):
+    from scoring.sources.transfermarkt import load_tables
+    from scoring.webexport import season_history
+
+    storico = season_history(load_tables(mini_db), cfg, [2025, 2026])
+
+    # ATT1 ha giocato sia nel 24/25 sia nel 25/26: due voti, dal più vecchio
+    att1 = storico[ATT1_ID]
+    assert [s["stagione"] for s in att1] == ["24/25", "25/26"]
+
+    # l'ultimo voto è esattamente il voto attuale del giocatore
+    attuale = run(mini_db, cfg).scores.set_index("player_id").punteggio_finale[ATT1_ID]
+    assert att1[-1]["voto"] == round(attuale, 1)
+
+    # tutti i voti restano tra 0 e 100
+    for righe in storico.values():
+        for s in righe:
+            for chiave in ("voto", "qualita", "appetibilita"):
+                assert 0 <= s[chiave] <= 100
+
+    # POR1 ha dati solo nel 25/26: una sola riga
+    assert [s["stagione"] for s in storico[POR1_ID]] == ["25/26"]
+
+    # un giocatore senza statistiche non ha storico
+    assert NOSTAT_ID not in storico

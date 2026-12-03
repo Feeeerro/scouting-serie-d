@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from scoring.normalize import percentile_in_group
+from scoring.validation import build_features
 
 TIER_LABELS = {"A": "Serie A", "B": "Serie B", "C": "Serie C", "D": "Serie D", "P1": "Primavera 1",
                "P2": "Primavera 2", "P_OLD": "Primavera", "U18": "Under 18/19", "U17": "Under 17",
@@ -43,6 +44,31 @@ def role_points(config: dict) -> dict[str, dict[str, float]]:
 
 def _season_label(season_end: int) -> str:
     return f"{(season_end - 1) % 100:02d}/{season_end % 100:02d}"
+
+
+def season_history(tables: dict, config: dict, seasons: list[int]) -> dict[int, list[dict]]:
+    """Voto a fine stagione: per ogni stagione rilancia il modello come se fossimo alla fine
+    di quella stagione, con la stessa finestra di 4 stagioni del voto finale.
+
+    Restituisce {player_id: [{"stagione", "voto", "qualita", "appetibilita"}, ...]},
+    dalla stagione piu' vecchia alla piu' recente. Un giocatore compare in una stagione
+    solo se ha almeno una stagione di campionato nella finestra fino a quel momento.
+    """
+    storico: dict[int, list[dict]] = {}
+    for stagione in sorted(seasons):
+        risultato = build_features(tables, config, stagione)
+        con_dati = set(risultato.ctx.player_seasons.player_id)
+        for riga in risultato.scores.itertuples():
+            pid = int(riga.player_id)
+            if pid not in con_dati:
+                continue
+            storico.setdefault(pid, []).append({
+                "stagione": _season_label(stagione),
+                "voto": round(float(riga.punteggio_finale), 1),
+                "qualita": round(float(riga.rendimento), 1),
+                "appetibilita": round(float(riga.mercato), 1),
+            })
+    return storico
 
 
 def _last_season(ctx) -> dict[int, dict]:
